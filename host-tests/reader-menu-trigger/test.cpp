@@ -68,6 +68,27 @@ int main() {
     assert(!centerMenuTap(MenuTrigger::CenterTap, 0, 0, size.first, size.second));
     assert(!centerMenuTap(MenuTrigger::CenterTap, size.first * 2 / 3, size.second / 2, size.first, size.second));
   }
+  // A board without a home key cannot offer "hold the home key": the choice is
+  // left out of its list, and the other choices keep their stored values.
+  static_assert(offeredTriggerCount(true) == 8 && offeredTriggerCount(false) == 7);
+  for (const bool homeKey : {true, false}) {
+    for (uint8_t shown = 0; shown < offeredTriggerCount(homeKey); ++shown) {
+      const MenuTrigger trigger = triggerAtDisplayIndex(shown, homeKey);
+      assert(homeKey || trigger != MenuTrigger::HomeHold);
+      assert(triggerDisplayIndex(uint8_t(trigger), homeKey) == shown);
+    }
+  }
+  assert(triggerAtDisplayIndex(2, true) == MenuTrigger::HomeHold);
+  assert(triggerAtDisplayIndex(2, false) == MenuTrigger::LeftHold);
+  assert(triggerAtDisplayIndex(6, false) == MenuTrigger::TopTap);
+  assert(triggerAtDisplayIndex(7, false) == MenuTrigger::SwipeUp);  // past the end of the list
+  // A stored "hold the home key" on a board without one would leave the book
+  // settings unreachable: it falls back to the default swipe.
+  assert(supportedTrigger(uint8_t(MenuTrigger::HomeHold), false) == MenuTrigger::SwipeUp);
+  assert(supportedTrigger(uint8_t(MenuTrigger::HomeHold), true) == MenuTrigger::HomeHold);
+  assert(supportedTrigger(uint8_t(MenuTrigger::RightHold), false) == MenuTrigger::RightHold);
+  assert(supportedTrigger(200, false) == MenuTrigger::SwipeUp);
+  assert(triggerDisplayIndex(uint8_t(MenuTrigger::HomeHold), false) == 0);
   std::puts(
       "Reader panel: default, all side holds, short presses, once per press, ownership, independent clocks, wrap and "
       "center bounds passed");

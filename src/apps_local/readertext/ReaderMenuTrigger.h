@@ -17,6 +17,36 @@ inline constexpr unsigned long MenuHoldMs = 700;
 constexpr MenuTrigger menuTrigger(uint8_t value) {
   return value < uint8_t(MenuTrigger::Count) ? MenuTrigger(value) : MenuTrigger::SwipeUp;
 }
+// What a board can offer. Without a home key there is nothing to hold, so that
+// trigger is left out of the list shown in the settings; the other triggers
+// keep their stored values, and positions in the list are mapped to them.
+constexpr bool triggerOffered(MenuTrigger trigger, bool hasHomeKey) {
+  return trigger < MenuTrigger::Count && (hasHomeKey || trigger != MenuTrigger::HomeHold);
+}
+constexpr uint8_t offeredTriggerCount(bool hasHomeKey) {
+  return uint8_t(MenuTrigger::Count) - (hasHomeKey ? 0 : 1);
+}
+// The trigger in use: a stored one the board cannot offer would leave the book
+// settings unreachable, so it becomes the default swipe.
+constexpr MenuTrigger supportedTrigger(uint8_t stored, bool hasHomeKey) {
+  return triggerOffered(menuTrigger(stored), hasHomeKey) ? menuTrigger(stored) : MenuTrigger::SwipeUp;
+}
+constexpr MenuTrigger triggerAtDisplayIndex(uint8_t shown, bool hasHomeKey) {
+  for (uint8_t value = 0; value < uint8_t(MenuTrigger::Count); ++value) {
+    if (!triggerOffered(MenuTrigger(value), hasHomeKey)) continue;
+    if (shown == 0) return MenuTrigger(value);
+    --shown;
+  }
+  return MenuTrigger::SwipeUp;
+}
+constexpr uint8_t triggerDisplayIndex(uint8_t stored, bool hasHomeKey) {
+  const MenuTrigger wanted = supportedTrigger(stored, hasHomeKey);
+  uint8_t shown = 0;
+  for (uint8_t value = 0; value < uint8_t(wanted); ++value) {
+    if (triggerOffered(MenuTrigger(value), hasHomeKey)) ++shown;
+  }
+  return shown;
+}
 constexpr bool holdsSide(MenuTrigger trigger, bool right) {
   return trigger == MenuTrigger::EitherHold ||
          (right ? trigger == MenuTrigger::RightHold : trigger == MenuTrigger::LeftHold);

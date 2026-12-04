@@ -153,6 +153,7 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
   // display-index mapping and is skipped by the generic persistence loop.
   doc["longPressMenuFunction"] = longPressMenuFunction;
   doc["shortPwrBtn"] = shortPwrBtn;
+  doc["readerTextTrigger"] = readerTextTrigger;
   doc["pluginHubPromptHidden"] = pluginHubPromptHidden;
   doc["perBookTextSettings"] = perBookTextSettings;
   // Touch calibration -- set by TouchCalibrationActivity, not in SettingsList.
@@ -388,6 +389,10 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
   longPressMenuFunction = clamp(doc["longPressMenuFunction"] | (uint8_t)LP_MENU_DISABLED,
                                 (uint8_t)(LP_MENU_CREATE_CLIPPING + 1), (uint8_t)LP_MENU_DISABLED);
   shortPwrBtn = clamp(doc["shortPwrBtn"] | (uint8_t)IGNORE, (uint8_t)SHORT_PWRBTN_COUNT, (uint8_t)IGNORE);
+  // Its list depends on the board too. A trigger this board cannot offer (hold
+  // the home key, without a home key) becomes the default swipe.
+  readerTextTrigger = uint8_t(readertext::supportedTrigger(
+      doc["readerTextTrigger"] | readerTextTrigger, BoardConfig::hasHomeKey()));
   // A stored calibration outside its bounds means none (see TouchCalibration.h).
   touchScaleX = touchScaleY = 1000;
   touchOffsetX = touchOffsetY = 0;

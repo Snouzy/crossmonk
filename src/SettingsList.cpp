@@ -170,12 +170,25 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                          {StrId::STR_MENU_STYLE_LIST, StrId::STR_MENU_STYLE_TOOLBAR}, "readerMenuStyle",
                          StrId::STR_CAT_READER));
   // --- Controls ---
-  emit(SettingInfo::Enum(
-      StrId::STR_READER_TEXT_TRIGGER, &CrossPointSettings::readerTextTrigger,
-      {StrId::STR_READER_TRIGGER_SWIPE, StrId::STR_READER_TRIGGER_CENTER, StrId::STR_READER_TRIGGER_HOME_HOLD,
-       side_button::holdLeftLabel(), side_button::holdRightLabel(), side_button::holdEitherLabel(),
-       StrId::STR_READER_TRIGGER_BOTTOM_TAP, StrId::STR_READER_TRIGGER_TOP_TAP},
-      "readerTextTrigger", StrId::STR_CAT_CONTROLS));
+  // A board without a home key leaves "hold the home key" out, so the position
+  // shown is mapped to the stored trigger (ReaderMenuTrigger.h). Saved by
+  // CrossPointSettings itself, like the other lists that depend on the board.
+  {
+    const bool homeKey = BoardConfig::hasHomeKey();
+    std::vector<StrId> triggers = {StrId::STR_READER_TRIGGER_SWIPE, StrId::STR_READER_TRIGGER_CENTER};
+    if (homeKey) triggers.push_back(StrId::STR_READER_TRIGGER_HOME_HOLD);
+    for (const StrId label : {side_button::holdLeftLabel(), side_button::holdRightLabel(),
+                              side_button::holdEitherLabel(), StrId::STR_READER_TRIGGER_BOTTOM_TAP,
+                              StrId::STR_READER_TRIGGER_TOP_TAP})
+      triggers.push_back(label);
+    emit(SettingInfo::DynamicEnum(
+        StrId::STR_READER_TEXT_TRIGGER, std::move(triggers),
+        [homeKey] { return readertext::triggerDisplayIndex(SETTINGS.readerTextTrigger, homeKey); },
+        [homeKey](const uint8_t shown) {
+          SETTINGS.readerTextTrigger = uint8_t(readertext::triggerAtDisplayIndex(shown, homeKey));
+        },
+        "readerTextTrigger", StrId::STR_CAT_CONTROLS));
+  }
 #if FREEINK_CAP_HAPTIC
   emit(SettingInfo::Enum(StrId::STR_VIBRATION, &CrossPointSettings::vibration,
                          {StrId::STR_VIBRATION_TOUCH, StrId::STR_VIBRATION_TOUCH_PAGE, StrId::STR_STATE_OFF},
