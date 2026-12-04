@@ -139,6 +139,10 @@ class HalGPIO {
   // Check if USB is connected
   bool isUsbConnected() const;
 
+  // Two-position slide switch (BOOX Picco). Debounced position.
+  bool hasToggleSwitch() const;
+  bool isToggleSwitchOn() const;
+
   // Whether a cold boot with no USB detected can be trusted to mean a held
   // power button (Xteink-style button-energized rail with reliable USB
   // detection). When false, cold boots always proceed to a normal boot.

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <esp_partition.h>
+
 #include <cstddef>
 #include <cstdint>
 
@@ -33,6 +35,12 @@ enum class Result {
   WRITE_FAIL,
   OTADATA_FAIL,
 };
+
+// The application slot an update may be written to, or nullptr when this
+// device has none: no OTA slot at all, or a table with a single application
+// slot (BOOX Picco), where the only candidate is the running firmware. Every
+// updater resolves its destination here and nowhere else (see UpdateSlot.h).
+const esp_partition_t* updatePartition();
 
 // Progress callback: called after every chunk write. `written`/`total` are bytes.
 using ProgressCb = void (*)(size_t written, size_t total, void* ctx);

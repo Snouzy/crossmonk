@@ -27,6 +27,9 @@ void HalPowerManager::begin() {
   if (BoardConfig::ACTIVE.batteryAdc >= 0) {
     pinMode(BoardConfig::ACTIVE.batteryAdc, INPUT);
   }
+  // Board charger setup (Picco SGM41562: stock charge voltage and limits); a
+  // no-op on boards without a configurable charger.
+  if (BatteryMonitor::configureCharger()) LOG_INF("PWR", "Charger configured");
   normalFreq = getCpuFrequencyMhz();
   modeMutex = xSemaphoreCreateMutex();
   assert(modeMutex != nullptr);
@@ -73,8 +76,10 @@ void HalPowerManager::setPowerSaving(bool enabled) {
 
 [[noreturn]] void HalPowerManager::startDeepSleep(HalGPIO& gpio, const uint64_t timerWakeMicros) const {
   Frontlight.prepareForDeepSleep();
-#if FREEINK_DEVICE_EEGO_A4
-  // LM3630A and GSL share I2C; turn the light off before touch releases the bus.
+#if FREEINK_DEVICE_EEGO_A4 || FREEINK_DEVICE_PICCO
+  // The frontlight driver and touch share I2C; the light is turned off above,
+  // before touch releases the bus. On the Picco this also puts the TMA525C to
+  // sleep.
   gpio.prepareForDeepSleep();
 #endif
 #ifdef ENABLE_SERIAL_LOG
@@ -116,7 +121,9 @@ void HalPowerManager::setPowerSaving(bool enabled) {
     // drive below (same trap as the GPIO13 block above).
     gpio_hold_dis(g);
     pinMode(pin, OUTPUT);
-    digitalWrite(pin, powerOffRequested ? LOW : HIGH);
+    // Picco: stock holds its latch (GPIO4) HIGH through sleep and what it gates
+    // is not confirmed, so "off" there stays a deep sleep with the latch held.
+    digitalWrite(pin, powerOffRequested && !BoardConfig::isPicco() ? LOW : HIGH);
     gpio_hold_en(g);
   }
 
