@@ -14,6 +14,7 @@ struct WireStub {
   unsigned offset = 0;
   bool failExpander = false, failTouch = false;
   bool begin(int, int, uint32_t) { return true; }
+  void end() {}
   void setTimeOut(int) {}
   void beginTransmission(uint8_t a) {
     address = a;
