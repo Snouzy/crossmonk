@@ -101,8 +101,8 @@ const char* HomeButtonSettingsActivity::headerTitle() const {
     case Page::Timing:
       return tr(STR_HOME_TAP_INTERVAL);
     case Page::Actions:
-      if (binding == Binding::SideLeft) return tr(STR_SIDE_LEFT_ACTION);
-      if (binding == Binding::SideRight) return tr(STR_SIDE_RIGHT_ACTION);
+      if (binding == Binding::SideLeft) return I18N.get(side_button::leftLabel());
+      if (binding == Binding::SideRight) return I18N.get(side_button::rightLabel());
       if (binding == Binding::Remote1) return tr(STR_BT_SHORTCUT_1);
       if (binding == Binding::Remote2) return tr(STR_BT_SHORTCUT_2);
       return I18N.get(home_button::GESTURE_LABELS[gesture]);

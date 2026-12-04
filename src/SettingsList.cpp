@@ -9,13 +9,15 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
     if (!halTiltSensor.isAvailable() && info.nameId == StrId::STR_TILT_PAGE_TURN) return;
     if (!BoardConfig::hasTouch() &&
         (info.nameId == StrId::STR_TOUCH_READER_CONTROLS || info.nameId == StrId::STR_POWER_SHORT_ACTION ||
-         info.nameId == StrId::STR_POWER_LONG_ACTION || info.nameId == StrId::STR_LEFT_EDGE_LIGHT ||
+         info.nameId == StrId::STR_POWER_LONG_ACTION || info.nameId == StrId::STR_POWER_DOUBLE_ACTION ||
+         info.nameId == StrId::STR_LEFT_EDGE_LIGHT ||
          info.nameId == StrId::STR_RIGHT_EDGE_LIGHT || info.nameId == StrId::STR_NEXT_PAGE_GESTURE ||
          info.nameId == StrId::STR_PREV_PAGE_GESTURE))
       return;
     if (!BoardConfig::hasHomeKey() &&
         (info.nameId == StrId::STR_TOUCHSCREEN_LOCK || info.nameId == StrId::STR_SHOW_READER_MENU))
       return;
+    if (BoardConfig::ACTIVE.input.toggleSwitch < 0 && info.nameId == StrId::STR_SLIDE_SWITCH) return;
     if (BoardConfig::hasTouch() &&
         (info.nameId == StrId::STR_FRONT_BTN_FOLLOW_ORIENTATION || info.nameId == StrId::STR_SUNLIGHT_FADING_FIX ||
          info.nameId == StrId::STR_BACK_SHORT_TO_FILE_BROWSER))
@@ -171,7 +173,7 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
   emit(SettingInfo::Enum(
       StrId::STR_READER_TEXT_TRIGGER, &CrossPointSettings::readerTextTrigger,
       {StrId::STR_READER_TRIGGER_SWIPE, StrId::STR_READER_TRIGGER_CENTER, StrId::STR_READER_TRIGGER_HOME_HOLD,
-       StrId::STR_READER_TRIGGER_LEFT_HOLD, StrId::STR_READER_TRIGGER_RIGHT_HOLD, StrId::STR_READER_TRIGGER_EITHER_HOLD,
+       side_button::holdLeftLabel(), side_button::holdRightLabel(), side_button::holdEitherLabel(),
        StrId::STR_READER_TRIGGER_BOTTOM_TAP, StrId::STR_READER_TRIGGER_TOP_TAP},
       "readerTextTrigger", StrId::STR_CAT_CONTROLS));
 #if FREEINK_CAP_HAPTIC
@@ -183,12 +185,12 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                          StrId::STR_CAT_CONTROLS));
 #endif
   emit(SettingInfo::Enum(
-      StrId::STR_SIDE_BTN_LAYOUT, &CrossPointSettings::sideButtonLayout,
+      side_button::layoutLabel(), &CrossPointSettings::sideButtonLayout,
       {StrId::STR_PREV_NEXT, StrId::STR_NEXT_PREV, StrId::STR_DISABLED, StrId::STR_NEXT_NEXT, StrId::STR_PREV_PREV},
       "sideButtonLayout", StrId::STR_CAT_CONTROLS));
-  emit(SettingInfo::StaticEnum(StrId::STR_SIDE_LEFT_ACTION, &CrossPointSettings::sideLeftAction, side_button::LABELS,
+  emit(SettingInfo::StaticEnum(side_button::leftLabel(), &CrossPointSettings::sideLeftAction, side_button::LABELS,
                                "sideLeftAction", StrId::STR_CAT_CONTROLS));
-  emit(SettingInfo::StaticEnum(StrId::STR_SIDE_RIGHT_ACTION, &CrossPointSettings::sideRightAction, side_button::LABELS,
+  emit(SettingInfo::StaticEnum(side_button::rightLabel(), &CrossPointSettings::sideRightAction, side_button::LABELS,
                                "sideRightAction", StrId::STR_CAT_CONTROLS));
   emit(SettingInfo::Enum(StrId::STR_POWER_SHORT_ACTION, &CrossPointSettings::touchPowerShortAction,
                          {StrId::STR_SLEEP, StrId::STR_POWER_MENU, StrId::STR_TOGGLE_FRONTLIGHT,
@@ -198,6 +200,16 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                          {StrId::STR_SLEEP, StrId::STR_POWER_MENU, StrId::STR_TOGGLE_FRONTLIGHT,
                           StrId::STR_SIDE_TOGGLE_WARMTH, StrId::STR_FORCE_REFRESH, StrId::STR_HOME, StrId::STR_IGNORE},
                          "touchPowerLongAction", StrId::STR_CAT_CONTROLS));
+  // Same actions as the other two presses. Ignore, the default, means no
+  // double press: a short press then keeps answering at once.
+  emit(SettingInfo::Enum(StrId::STR_POWER_DOUBLE_ACTION, &CrossPointSettings::touchPowerDoubleAction,
+                         {StrId::STR_SLEEP, StrId::STR_POWER_MENU, StrId::STR_TOGGLE_FRONTLIGHT,
+                          StrId::STR_SIDE_TOGGLE_WARMTH, StrId::STR_FORCE_REFRESH, StrId::STR_HOME, StrId::STR_IGNORE},
+                         "touchPowerDoubleAction", StrId::STR_CAT_CONTROLS));
+  // Erased above unless the board has a slide switch. Order = slide_switch::Action.
+  emit(SettingInfo::Enum(StrId::STR_SLIDE_SWITCH, &CrossPointSettings::slideSwitchAction,
+                         {StrId::STR_IGNORE, StrId::STR_TOUCHSCREEN_LOCK, StrId::STR_FRONTLIGHT},
+                         "slideSwitchAction", StrId::STR_CAT_CONTROLS));
   emit(SettingInfo::Enum(StrId::STR_LEFT_EDGE_LIGHT, &CrossPointSettings::leftEdgeLightAction,
                          {StrId::STR_NONE_OPT, StrId::STR_BRIGHTNESS, StrId::STR_WARMTH}, "leftEdgeLightAction",
                          StrId::STR_CAT_CONTROLS));

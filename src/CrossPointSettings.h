@@ -304,6 +304,8 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   // Short power button click behaviour
   uint8_t shortPwrBtn = IGNORE;
   uint8_t touchPowerShortAction = 0, touchPowerLongAction = 1;
+  // powermenu::PressAction; Ignore (6) means no double press, so a short press stays immediate.
+  uint8_t touchPowerDoubleAction = 6;
   uint8_t leftEdgeLightAction = 0, rightEdgeLightAction = 0;
   uint8_t powerWakeMode = static_cast<uint8_t>(powermenu::WakeMode::ShortPress);
   // X4 Pro: double-click power toggles the frontlight. Disabling frees the
@@ -445,6 +447,8 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   // Master reader-touch toggle on boards with a touch controller.
   uint8_t touchReaderControls = TOUCH_READER_ON;
   uint8_t touchScreenLocked = 0;
+  // slide_switch::Action, on boards with a slide switch. Default: lock the touchscreen.
+  uint8_t slideSwitchAction = 1;
   char homeButtonShortcutTitle[40] = "READING QUEST";
   char homeButtonDoubleShortcutTitle[40] = "READING QUEST";
   char homeButtonLongShortcutTitle[40] = "READING QUEST";

@@ -93,10 +93,12 @@ static constexpr uint64_t kTimerWakeMicros = static_cast<uint64_t>(CROSSPLAY_TIM
 #include "network/DeviceReport.h"
 #include "nvs.h"
 #include "platform/UsbSerialJtagHandoff.h"
+#include "util/ButtonGestures.h"
 #include "util/ButtonNavigator.h"
 #include "util/LoopDeadline.h"
 #include "util/PluginEvents.h"
 #include "util/ScreenshotUtil.h"
+#include "util/SlideSwitch.h"
 #include "util/StockRecovery.h"
 #include "util/Timezones.h"
 #include "util/WakePolicy.h"
@@ -282,6 +284,38 @@ void restartToAppAfterStorageHandoff() {
   delay(50);
   handoffUsbOtgToSerialJtag();
   ESP.restart();
+}
+
+// Turns two quick short presses of Power into the configured double press.
+static powermenu::DoublePress powerDoublePress;
+
+static void setTouchscreenLocked(const bool locked, const bool persist) {
+  SETTINGS.touchScreenLocked = locked ? 1 : 0;
+  mappedInputManager.swallowCurrentTouch();
+  mappedInputManager.resetHomeButtonInput();
+  if (persist) SETTINGS.saveToFile();
+  activityManager.requestUpdate();
+}
+
+// The slide switch position, applied at start-up and each time the switch
+// moves. Nothing is saved: the next start reads the switch again.
+static void applySlideSwitch(const bool on) {
+  switch (slide_switch::action(SETTINGS.slideSwitchAction)) {
+    case slide_switch::Action::TouchLock:
+      if (!mappedInputManager.touchLockAvailable() || (SETTINGS.touchScreenLocked != 0) == on) break;
+      setTouchscreenLocked(on, false);
+      LOG_INF("INPUT", "Slide switch: touchscreen %s", on ? "locked" : "unlocked");
+      break;
+    case slide_switch::Action::Light:
+      if (!Frontlight.present() || Frontlight.isOn() == on) break;
+      Frontlight.setOn(on);
+      SETTINGS.frontlightOn = on ? 1 : 0;
+      LOG_INF("INPUT", "Slide switch: frontlight %s", on ? "on" : "off");
+      break;
+    case slide_switch::Action::Ignore:
+    case slide_switch::Action::Count:
+      break;
+  }
 }
 
 void toggleFrontlight() {
@@ -1200,6 +1234,11 @@ void loop() {
   mappedInputManager.setReaderTextContext(activityManager.readerTextInputActive());
   mappedInputManager.update();
 
+  if (gpio.hasToggleSwitch()) {
+    static slide_switch::Tracker slideSwitch;
+    if (slideSwitch.update(gpio.isToggleSwitchOn())) applySlideSwitch(slideSwitch.on());
+  }
+
   // Bluetooth page turner, before the USB drive's early return: a card handed to USB stops the radio
   // before anything else.
   bleturner::Scene scene{};
@@ -1381,13 +1420,21 @@ void loop() {
       return;
     }
     static powermenu::ButtonPolicy powerButton;
-    const auto physicalPress =
+    const auto physicalPress = powerDoublePress.update(
         powerButton.update(gpio.isPressed(HalGPIO::BTN_POWER), gpio.wasReleased(HalGPIO::BTN_POWER),
-                           gpio.getPowerButtonHeldTime(), millis() >= allowSleepAt);
+                           gpio.getPowerButtonHeldTime(), millis() >= allowSleepAt),
+        gpio.isPressed(HalGPIO::BTN_POWER), millis(), powermenu::doubleConfigured(SETTINGS.touchPowerDoubleAction));
     const auto press = mappedInputManager.remotePowerClick() && millis() >= allowSleepAt
                            ? powermenu::ButtonAction::ShortPress
                            : physicalPress;
-    switch (powermenu::configuredAction(press, SETTINGS.touchPowerShortAction, SETTINGS.touchPowerLongAction)) {
+    // A locked touchscreen always has a physical way out: without a home key
+    // that is a long press on Power, in place of whatever it is set to.
+    const bool unlock = button_gestures::longPowerUnlocks(press == powermenu::ButtonAction::LongPress,
+                                                          mappedInputManager.isTouchscreenLocked(), gpio.hasHomeKey());
+    if (unlock) setTouchscreenLocked(false, true);
+    switch (unlock ? powermenu::PressAction::Ignore
+                   : powermenu::configuredAction(press, SETTINGS.touchPowerShortAction, SETTINGS.touchPowerLongAction,
+                                                 SETTINGS.touchPowerDoubleAction)) {
       case powermenu::PressAction::Sleep:
         enterDeepSleep();
         return;
@@ -1523,11 +1570,7 @@ void loop() {
   }
   if (mappedInputManager.homeButtonAction() == HomeButtonAction::ToggleTouchscreen &&
       mappedInputManager.touchLockAvailable()) {
-    SETTINGS.touchScreenLocked = SETTINGS.touchScreenLocked ? 0 : 1;
-    mappedInputManager.swallowCurrentTouch();
-    mappedInputManager.resetHomeButtonInput();
-    SETTINGS.saveToFile();
-    activityManager.requestUpdate();
+    setTouchscreenLocked(!SETTINGS.touchScreenLocked, true);
   }
   const bool lightPanelOpen = std::strcmp(activityManager.currentActivityName(), "FrontlightPanel") == 0;
   if (!lightPanelOpen && mappedInputManager.sideButtonAction() == SideButtonAction::ToggleWarmth)
@@ -1648,6 +1691,7 @@ void loop() {
 #endif
   if (SETTINGS.tiltPageTurn && activityManager.isReaderActivity() && halTiltSensor.isAvailable()) next.limit(50);
   next.limit(mappedInputManager.nextActionDelayMs(now, next.delayMs()));
+  next.limit(powerDoublePress.nextActionDelayMs(now, next.delayMs()));
 #ifdef SIMULATOR
   // SDL input is polled by the simulator HAL, without device GPIO interrupts.
   delay(std::min(next.delayMs(), loopdeadline::LEGACY_POLL_MS));

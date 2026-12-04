@@ -55,12 +55,16 @@ inline freeink::ui::BitmapRef rowIcon(StrId name) {
     case StrId::STR_ROTATION_DIRECTION:
       return Rotate;
     case StrId::STR_SIDE_BTN_LAYOUT:
+    case StrId::STR_VOLUME_BTN_LAYOUT:
       return Book;
     case StrId::STR_SIDE_LEFT_ACTION:
+    case StrId::STR_VOLUME_UP_ACTION:
       return SideLeft;
     case StrId::STR_SIDE_RIGHT_ACTION:
+    case StrId::STR_VOLUME_DOWN_ACTION:
       return SideRight;
     case StrId::STR_POWER_SHORT_ACTION:
+    case StrId::STR_POWER_DOUBLE_ACTION:
       return PowerShort;
     case StrId::STR_POWER_LONG_ACTION:
       return PowerLong;
@@ -73,6 +77,7 @@ inline freeink::ui::BitmapRef rowIcon(StrId name) {
     case StrId::STR_RIGHT_EDGE_LIGHT:
       return Swipe;
     case StrId::STR_TOUCHSCREEN_LOCK:
+    case StrId::STR_SLIDE_SWITCH:
       return Lock;
     case StrId::STR_TOUCH_READER_CONTROLS:
       return Touch;
