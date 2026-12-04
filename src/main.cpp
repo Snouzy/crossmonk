@@ -914,6 +914,8 @@ void setup() {
     SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
   }
   SETTINGS.loadFromFile();
+  renderer.setTouchCorrection({SETTINGS.touchScaleX, SETTINGS.touchOffsetX},
+                              {SETTINGS.touchScaleY, SETTINGS.touchOffsetY});
   bleturner::begin(pageturner::host, SETTINGS.ble);
   // After checkPanic() so the panic record is still there to read, and after
   // the settings so the toggle is known; reads one card file, never the radio.

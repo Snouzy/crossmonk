@@ -80,6 +80,7 @@ inline freeink::ui::BitmapRef rowIcon(StrId name) {
     case StrId::STR_SLIDE_SWITCH:
       return Lock;
     case StrId::STR_TOUCH_READER_CONTROLS:
+    case StrId::STR_TOUCH_CALIBRATION:
       return Touch;
     case StrId::STR_NEXT_PAGE_GESTURE:
       return PageNext;

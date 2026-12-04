@@ -39,6 +39,7 @@ enum class SettingAction {
   ReadingFormats,
   About,
   Manga,
+  TouchCalibration,
 };
 
 struct SettingInfo {

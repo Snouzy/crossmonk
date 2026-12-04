@@ -18,6 +18,7 @@
 #include "BleSettingsActivity.h"
 #include "ButtonRemapActivity.h"
 #include "ClearCacheActivity.h"
+#include "TouchCalibrationActivity.h"
 #include "ClockSettingsActivity.h"
 #include "CrossPointSettings.h"
 #include "DeveloperModeActivity.h"
@@ -260,6 +261,9 @@ void SettingsActivity::rebuildSettingsLists() {
   if (BoardConfig::hasHomeKey()) {
     controlsSettings.insert(controlsSettings.begin(),
                             SettingInfo::Action(StrId::STR_HOME_BUTTON, SettingAction::HomeButton));
+  }
+  if (BoardConfig::hasTouch()) {
+    controlsSettings.push_back(SettingInfo::Action(StrId::STR_TOUCH_CALIBRATION, SettingAction::TouchCalibration));
   }
   systemSettings.push_back(SettingInfo::Action(StrId::STR_WIFI_NETWORKS, SettingAction::Network));
 #if FREEINK_CAP_BLE_HID_HOST || defined(SIMULATOR)
@@ -796,6 +800,9 @@ void SettingsActivity::toggleCurrentSetting() {
         startActivityForResult(std::move(activity), resultHandler);
         break;
       }
+      case SettingAction::TouchCalibration:
+        startActivityForResult(std::make_unique<TouchCalibrationActivity>(renderer, mappedInput), resultHandler);
+        break;
       case SettingAction::ClearCache:
         startActivityForResult(std::make_unique<ClearCacheActivity>(renderer, mappedInput), resultHandler);
         break;

@@ -447,6 +447,9 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   // Master reader-touch toggle on boards with a touch controller.
   uint8_t touchReaderControls = TOUCH_READER_ON;
   uint8_t touchScreenLocked = 0;
+  // The owner's touch calibration (touch_calibration::Axis, panel axes): scale in
+  // permille and shift in pixels. 1000 and 0 mean no correction.
+  int16_t touchScaleX = 1000, touchOffsetX = 0, touchScaleY = 1000, touchOffsetY = 0;
   // slide_switch::Action, on boards with a slide switch. Default: lock the touchscreen.
   uint8_t slideSwitchAction = 1;
   char homeButtonShortcutTitle[40] = "READING QUEST";

@@ -6,6 +6,7 @@
 #include <LanguagePack.h>
 #include <Logging.h>
 #include <ObfuscationUtils.h>
+#include <TouchCalibration.h>
 
 #include <algorithm>
 #include <cstring>
@@ -154,6 +155,11 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
   doc["shortPwrBtn"] = shortPwrBtn;
   doc["pluginHubPromptHidden"] = pluginHubPromptHidden;
   doc["perBookTextSettings"] = perBookTextSettings;
+  // Touch calibration -- set by TouchCalibrationActivity, not in SettingsList.
+  if (touchScaleX != 1000 || touchOffsetX != 0 || touchScaleY != 1000 || touchOffsetY != 0) {
+    auto calibration = doc["touchCalibration"].to<JsonArray>();
+    for (const int16_t value : {touchScaleX, touchOffsetX, touchScaleY, touchOffsetY}) calibration.add(value);
+  }
 
   // Language -- managed by LanguageSelectActivity, not in SettingsList.
   // Stored as ISO code string ("EN", "DE", ...) for stability across enum reorders.
@@ -382,6 +388,17 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
   longPressMenuFunction = clamp(doc["longPressMenuFunction"] | (uint8_t)LP_MENU_DISABLED,
                                 (uint8_t)(LP_MENU_CREATE_CLIPPING + 1), (uint8_t)LP_MENU_DISABLED);
   shortPwrBtn = clamp(doc["shortPwrBtn"] | (uint8_t)IGNORE, (uint8_t)SHORT_PWRBTN_COUNT, (uint8_t)IGNORE);
+  // A stored calibration outside its bounds means none (see TouchCalibration.h).
+  touchScaleX = touchScaleY = 1000;
+  touchOffsetX = touchOffsetY = 0;
+  if (doc["touchCalibration"].is<JsonArrayConst>() && doc["touchCalibration"].size() == 4) {
+    const auto x = touch_calibration::sanitized(doc["touchCalibration"][0] | 1000, doc["touchCalibration"][1] | 0);
+    const auto y = touch_calibration::sanitized(doc["touchCalibration"][2] | 1000, doc["touchCalibration"][3] | 0);
+    touchScaleX = x.scalePermille;
+    touchOffsetX = x.offsetPx;
+    touchScaleY = y.scalePermille;
+    touchOffsetY = y.offsetPx;
+  }
   if (BoardConfig::hasHomeKey() && doc["homeButtonLongPressAction"].isNull() &&
       !doc["longPressMenuFunction"].isNull()) {
     static constexpr HomeButtonAction LEGACY[] = {HomeButtonAction::Sync,       HomeButtonAction::Ignore,

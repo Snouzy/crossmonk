@@ -2284,8 +2284,8 @@ int GfxRenderer::getScreenHeight() const {
 }
 
 void GfxRenderer::tapToLogical(float nx, float ny, int& outX, int& outY) const {
-  int phyX = static_cast<int>(nx * panelWidth);
-  int phyY = static_cast<int>(ny * panelHeight);
+  int phyX = touch_calibration::apply(touchCorrectionX, static_cast<int>(nx * panelWidth), panelWidth);
+  int phyY = touch_calibration::apply(touchCorrectionY, static_cast<int>(ny * panelHeight), panelHeight);
   if (phyX < 0) phyX = 0;
   if (phyX > panelWidth - 1) phyX = panelWidth - 1;
   if (phyY < 0) phyY = 0;
@@ -2310,6 +2310,15 @@ void GfxRenderer::tapToLogical(float nx, float ny, int& outX, int& outY) const {
       outY = phyY;
       break;
   }
+}
+
+void GfxRenderer::logicalToPanel(const int x, const int y, int& panelX, int& panelY) const {
+  using touch_calibration::Rotation;
+  const Rotation rotation = orientation == Portrait             ? Rotation::Portrait
+                            : orientation == PortraitInverted   ? Rotation::PortraitInverted
+                            : orientation == LandscapeClockwise ? Rotation::LandscapeClockwise
+                                                                : Rotation::LandscapeCounterClockwise;
+  touch_calibration::panelFromScreen(rotation, panelWidth, panelHeight, x, y, panelX, panelY);
 }
 
 // Translate a logical rect through rotateCoordinates and take the bounding

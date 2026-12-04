@@ -23,6 +23,7 @@ class TtfEpdFont;
 
 #include "Bitmap.h"
 #include "FontVariantProvider.h"
+#include "TouchCalibration.h"
 
 namespace glyphBitmap {
 struct Frame;
@@ -57,6 +58,8 @@ class GfxRenderer {
   uint32_t frameBufferLoans = 0;
   uint16_t panelWidth = HalDisplay::DISPLAY_WIDTH;
   uint16_t panelHeight = HalDisplay::DISPLAY_HEIGHT;
+  touch_calibration::Axis touchCorrectionX;
+  touch_calibration::Axis touchCorrectionY;
   uint16_t panelWidthBytes = HalDisplay::DISPLAY_WIDTH_BYTES;
   uint32_t frameBufferSize = HalDisplay::BUFFER_SIZE;
   std::vector<uint8_t*> bwBufferChunks;
@@ -244,6 +247,15 @@ class GfxRenderer {
   int getScreenWidth() const;
   int getScreenHeight() const;
   void tapToLogical(float nx, float ny, int& outX, int& outY) const;
+  // The owner's touch calibration, on the panel's axes; tapToLogical applies it.
+  void setTouchCorrection(touch_calibration::Axis x, touch_calibration::Axis y) {
+    touchCorrectionX = x;
+    touchCorrectionY = y;
+  }
+  touch_calibration::Axis getTouchCorrectionX() const { return touchCorrectionX; }
+  touch_calibration::Axis getTouchCorrectionY() const { return touchCorrectionY; }
+  // A point of the screen as it is turned now, on the panel's axes.
+  void logicalToPanel(int x, int y, int& panelX, int& panelY) const;
   void displayBuffer(HalDisplay::RefreshMode refreshMode = HalDisplay::FAST_REFRESH) const;
   // One-shot: the next displayBuffer(), displayBufferAsync(), or
   // displayGrayscaleBase() call uses `mode`
