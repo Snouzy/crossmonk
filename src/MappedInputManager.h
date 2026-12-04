@@ -113,6 +113,8 @@ class MappedInputManager {
   bool consumeSuppressedRelease() const;
   bool isPressed(Button button) const;
   bool hasTouch() const;
+  // True where a physical key can take the touch lock off again.
+  bool touchLockAvailable() const;
   bool isTouchscreenLocked() const;
   bool wasScreenTapped(int& x, int& y) const;
   // Immediate press edge for drag handles, without the row-selection dwell.

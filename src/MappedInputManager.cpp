@@ -13,6 +13,7 @@
 #include "CrossPointSettings.h"
 #include "components/HeaderBackTapTarget.h"
 #include "components/UITheme.h"
+#include "util/ButtonGestures.h"
 
 namespace fui = freeink::ui;
 
@@ -247,7 +248,12 @@ constexpr unsigned long TOUCH_HELD_OVERRIDE_WINDOW_MS = 250;
 
 bool MappedInputManager::hasTouch() const { return gpio.hasTouch(); }
 
-bool MappedInputManager::isTouchscreenLocked() const { return gpio.hasHomeKey() && SETTINGS.touchScreenLocked; }
+bool MappedInputManager::touchLockAvailable() const {
+  const auto& input = BoardConfig::ACTIVE.input;
+  return button_gestures::touchLockAvailable(gpio.hasHomeKey(), gpio.hasTouch() && (input.up >= 0 || input.down >= 0));
+}
+
+bool MappedInputManager::isTouchscreenLocked() const { return touchLockAvailable() && SETTINGS.touchScreenLocked; }
 
 void MappedInputManager::rememberTouchHeldTime() const {
   touchHeldOverrideValid = true;
@@ -456,7 +462,8 @@ bool MappedInputManager::wasReaderTextSettingsGesture() const {
 }
 
 bool MappedInputManager::wasHomeGesture() const {
-  return gpio.hasHomeKey() ? homeAction == HomeButtonAction::Home : wasBottomEdgeUpSwipe();
+  // A power or side key set to Home asks through homeAction on every board.
+  return button_gestures::goesHome(homeAction == HomeButtonAction::Home, gpio.hasHomeKey(), wasBottomEdgeUpSwipe());
 }
 
 bool MappedInputManager::wasLightPanelGesture() const {

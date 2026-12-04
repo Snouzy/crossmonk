@@ -1521,7 +1521,8 @@ void loop() {
   if (shortcutTitle) {
     openShelfShortcut(shortcutTitle);
   }
-  if (mappedInputManager.homeButtonAction() == HomeButtonAction::ToggleTouchscreen && gpio.hasHomeKey()) {
+  if (mappedInputManager.homeButtonAction() == HomeButtonAction::ToggleTouchscreen &&
+      mappedInputManager.touchLockAvailable()) {
     SETTINGS.touchScreenLocked = SETTINGS.touchScreenLocked ? 0 : 1;
     mappedInputManager.swallowCurrentTouch();
     mappedInputManager.resetHomeButtonInput();
