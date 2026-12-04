@@ -1,15 +1,15 @@
 # Security
 
-CrossNext is e-reader firmware for Xteink X4 Pro, based on CrossPlay,
-CrossPoint Reader and the FreeInk SDK.
+CrossMonk is e-reader firmware for BOOX Picco and Xteink X4 Pro, based on
+CrossNext, CrossPlay, CrossPoint Reader and the FreeInk SDK.
 
 ## Reporting a vulnerability
 
-Use this repository's [Security page](https://github.com/manuelx900/CrossNext/security)
+Use this repository's [Security page](https://github.com/Snouzy/crossmonk/security)
 and private vulnerability reporting when that option is enabled. Do not post
 credentials, private reading data or a working exploit in a public issue.
 Non-sensitive crashes and reproducible defects can be reported through
-[GitHub Issues](https://github.com/manuelx900/CrossNext/issues).
+[GitHub Issues](https://github.com/Snouzy/crossmonk/issues).
 
 Include the firmware version, device model and reproduction steps. Remove
 Wi-Fi details, tokens, personal documents and device identifiers from logs or
@@ -25,7 +25,7 @@ screenshots before sharing them. Use a small synthetic test file where possible.
 - This project does not claim verified boot, a security certification, a bug
   bounty or a guaranteed response time.
 - Source code for optional inherited services may remain in the repository;
-  its presence does not mean CrossNext operates a public service or stores
+  its presence does not mean CrossMonk operates a public service or stores
   credentials for that service.
 
 If a defect also reproduces on an unmodified upstream project, include that

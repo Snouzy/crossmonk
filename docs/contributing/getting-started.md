@@ -7,8 +7,8 @@ Keep the included `freeink-sdk/` sources when building this release.
 ## Obtain the sources
 
 ```sh
-git clone https://github.com/manuelx900/CrossNext.git
-cd CrossNext
+git clone https://github.com/Snouzy/crossmonk.git
+cd crossmonk
 ```
 
 The source ZIP provides the same source tree without Git history. The SDK is

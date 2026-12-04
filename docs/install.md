@@ -47,7 +47,10 @@ to these S3 devices.
 
 On X4 Pro, open **Settings → Device → Check for Updates**, connect to Wi-Fi and
 wait for the release check. The firmware queries only
-`https://api.github.com/repos/manuelx900/CrossNext/releases/latest`.
+`https://api.github.com/repos/Snouzy/crossmonk/releases/latest`, so a CrossMonk
+device is never offered a CrossNext build. No CrossMonk release is published
+yet: until one is, the check reports a failure. The BOOX Picco has a single
+application slot and cannot install an online update.
 It compares the latest stable tag with the installed version and asks before
 installing. It does not query the CrossPlay proxy or CrossPoint releases.
 

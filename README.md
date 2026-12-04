@@ -1,41 +1,94 @@
-# CrossNext 2.0.2
+# CrossMonk
 
-[![Support CrossNext on Ko-fi](site/assets/support-ko-fi.svg)](https://ko-fi.com/manuelx900)
+[Español](README.es.md) · [Installation](docs/install.md) · [Issues](https://github.com/Snouzy/crossmonk/issues)
 
-[Español](README.es.md) · [Installation](docs/install.md) · [Releases](https://github.com/manuelx900/CrossNext/releases)
+![CrossMonk: reading, study and games](docs/images/overview.png)
 
-![CrossNext: reading, study and games](docs/images/overview.png)
+CrossMonk is open-source e-reader firmware for the **BOOX Picco** and the
+**Xteink X4 Pro** (both ESP32-S3). It combines EPUB reading, a library, reading
+statistics, study tools, small apps and games.
 
-CrossNext is open-source e-reader firmware for **Xteink X4 Pro (ESP32-S3)**.
-It combines EPUB reading, a library, reading statistics, study tools, small apps
-and games. **CrossNext 2.0.2 is based on [CrossPoint 2.0.0](https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0)**, with the app/game foundation inherited from [CrossPlay 1.14.2](https://github.com/ma-r-s/crossplay/releases/tag/v1.14.2).
-The packages described here target X4 Pro; do not install them on X4 or X3.
+CrossMonk is an independent project built on
+[CrossNext 2.0.2](https://github.com/manuelx900/CrossNext/releases/tag/2.0.2) by manuelx900,
+which is based on [CrossPoint 2.0.0](https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0)
+with the app and game foundation of [CrossPlay 1.14.2](https://github.com/ma-r-s/crossplay/releases/tag/v1.14.2).
+It is not CrossNext and its author does not support it: report CrossMonk
+problems in [this repository](https://github.com/Snouzy/crossmonk/issues).
 
-## Install or update
+## What CrossMonk changes
 
-Download the X4 Pro firmware from [GitHub Releases](https://github.com/manuelx900/CrossNext/releases).
-Read the [2.0.2 additions](docs/releases/2.0.2.md) and the [full changes from 1.4.0](docs/releases/2.0.0.md).
-Version 2.0.2 includes the Bluetooth controls, reading statistics and interface updates described there.
+- **BOOX Picco.** A `picco` build that installs in the device's application
+  slot only. The vendor bootloader, partition table and System Recovery stay in
+  place.
+- **Controls that match the device.** On the Picco the two side keys are named
+  volume up and volume down, the power button takes a short press, a hold and
+  an optional double press, and the slide switch locks the touchscreen or
+  switches the frontlight.
+- **Reader.** Drag a text selection with the finger that started it, and look
+  up short selections of several words in the dictionary.
+- **X4 Pro display speed.** Screen planes are uploaded in large pieces, and
+  frames that follow a finger use a shorter waveform.
 
-Download firmware, the complete resource pack and the optional Book Preparer from the same 2.0.2 release.
-Install the matching resources even if you tried an earlier preview; PET and Reading Adventure now use versioned artwork folders.
-Back up the microSD, including the hidden `/.crosspoint/` folder containing saves.
+## Devices
 
-1. For an existing compatible installation, copy `CrossNext-X4PRO-Firmware-v2.0.2.bin`
-   to the card. Open **Settings → Device → Update firmware**, select it and confirm.
-2. Back up custom fonts and dictionaries, then replace the old bundled
-   resource folders with `CrossNext-Resources.zip` at the microSD root. Do not
-   merge old and new resource packs. Keep your books, licences and `/.crosspoint/`
-   saves; restart after installation. See the resource-replacement notice in the release notes.
-3. Put books in a normal card folder such as `/books`, then open **Files** or **Library**.
-   Fresh settings use English. Change the interface language in Settings.
+| Device | Build | State |
+| --- | --- | --- |
+| BOOX Picco | `picco` | Runs on the maintainer's device. A young port: no Bluetooth page turner yet, and no update from the device (see below). |
+| Xteink X4 Pro | `gh_release_x4pro` | Builds. Not tried on a device since the display and hardware libraries were updated for the Picco. |
 
-The `-factory.bin` image is for USB installation at `0x0`, with bootloader and
-partitions included. It is **not** an SD updater image. Application slots must
-fit the firmware; an SD update cannot enlarge an old partition table.
-See [installation, factory flashing and OTA](docs/install.md) for the exact routes.
-Never clear the whole `/.crosspoint/` folder to refresh covers or compare engines:
-it contains personal reading and app data as well as generated caches.
+Do not install these builds on the Xteink X4 or X3.
+
+## Install
+
+There is no published release yet: build from source with
+[PlatformIO](docs/contributing/getting-started.md).
+
+### BOOX Picco
+
+Back up the device's whole 16 MB flash with `esptool` before the first write.
+That backup is the way back to the stock firmware.
+
+```sh
+pio run -e picco
+python3 scripts/picco_flash.py .pio/build/picco/firmware.bin          # checks only, writes nothing
+python3 scripts/picco_flash.py .pio/build/picco/firmware.bin --write  # checks, then writes the application slot
+```
+
+`picco_flash.py` refuses to write unless the device is a Picco with its stock
+partition table and the image is a Picco build that fits. Reach the vendor's
+System Recovery, which opens the USB link, by holding Power and Volume Up for
+about ten seconds on the stock firmware, or by holding both volume keys while
+CrossMonk starts. After the write, hold Power and choose Restart.
+
+The Picco has a single application slot, so it cannot update itself online or
+from the microSD: every update goes through USB.
+
+### Xteink X4 Pro
+
+Build `gh_release_x4pro` and follow [installation, factory flashing and OTA](docs/install.md).
+That guide was written for CrossNext; its routes apply to an X4 Pro image
+built from this repository.
+
+### Resources on the microSD
+
+Reading fonts, interface languages and app artwork come from the CrossNext 2.0.2
+resource pack, `CrossNext-Resources.NEW.zip` on
+[that release](https://github.com/manuelx900/CrossNext/releases/tag/2.0.2).
+Unpack it at the microSD root. Back up the card first, including the hidden
+`/.crosspoint/` folder: it holds reading progress and app saves as well as
+generated caches, so never clear it whole.
+
+### Online updates
+
+**Settings → Device → Check for Updates** queries only this repository's
+releases, never CrossNext's, so a CrossMonk device is not offered a CrossNext
+build. Until a first CrossMonk release exists, the check reports a failure.
+
+## Inherited from CrossNext
+
+The sections below describe CrossNext 2.0.2 features that CrossMonk keeps.
+Their screenshots show an X4 Pro, and the Book Preparer is CrossNext's own
+program, distributed with its releases.
 
 ## Make reading your own
 
@@ -134,10 +187,18 @@ not Apple-notarized. The DMGs are created and verified on macOS; Windows packagi
 
 ## Credits and licence
 
+CrossMonk exists because of the projects it is built on. CrossNext, by
+manuelx900, supplies this firmware's interface, apps and X4 Pro work; CrossPlay
+supplies the app and game shelf and implementations; CrossPoint supplies the
+reading foundation. See [CrossNext changes and references](docs/crossnext-changes.md).
+
 Keep [LICENSE](LICENSE), [third-party notices](THIRD-PARTY-NOTICES.md), SDK licences
-and bundled asset licences. CrossPlay supplies the app/game shelf and implementations;
-CrossPoint supplies the reading foundation. See [CrossNext changes and references](docs/crossnext-changes.md).
-The comparison book's original text and generated patterns are dedicated under CC0 1.0.
+and bundled asset licences. The comparison book's original text and generated
+patterns are dedicated under CC0 1.0.
+
+If you enjoy what CrossNext brings to this firmware, support its author:
+
+[![Support CrossNext on Ko-fi](site/assets/support-ko-fi.svg)](https://ko-fi.com/manuelx900)
 
 ## Fonts and editable translations
 
@@ -153,5 +214,3 @@ wording while preserving keys and format placeholders, then compile a `.cplang`
 with `tools_local/language_packs.py`. Do not edit the binary pack as text.
 Replace the matching pack on the card and restart. Please report context and the
 language when suggesting a correction. See [language packs](docs/language-packs.md).
-
-[![Support CrossNext on Ko-fi](site/assets/support-ko-fi.svg)](https://ko-fi.com/manuelx900)

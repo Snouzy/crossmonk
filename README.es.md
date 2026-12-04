@@ -1,5 +1,10 @@
 # CrossNext 2.0.2
 
+> **CrossMonk.** Este repositorio es CrossMonk, un proyecto independiente basado en CrossNext 2.0.2.
+> Esta página es la documentación en español de CrossNext 2.0.2, que CrossMonk conserva.
+> Los dispositivos, la instalación y las diferencias de CrossMonk están en el [README en inglés](README.md).
+> Los problemas de CrossMonk se comunican en [este repositorio](https://github.com/Snouzy/crossmonk/issues), no a CrossNext.
+
 [![Apoya CrossNext en Ko-fi](site/assets/support-ko-fi.svg)](https://ko-fi.com/manuelx900)
 
 [English](README.md) · [Instalación](docs/install.md) · [Descargas](https://github.com/manuelx900/CrossNext/releases)
