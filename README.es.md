@@ -1,7 +1,7 @@
 # CrossNext 2.0.2
 
-> **CrossMonk.** Este repositorio es CrossMonk, un proyecto independiente basado en CrossNext 2.0.2.
-> Esta página es la documentación en español de CrossNext 2.0.2, que CrossMonk conserva.
+> **CrossMonk.** Este repositorio es CrossMonk, un fork de [CrossNext](https://github.com/manuelx900/CrossNext) 2.0.2, de manuelx900, que añade la BOOX Picco.
+> Esta página es la documentación en español de CrossNext 2.0.2, tal como la escribió su autor.
 > Los dispositivos, la instalación y las diferencias de CrossMonk están en el [README en inglés](README.md).
 > Los problemas de CrossMonk se comunican en [este repositorio](https://github.com/Snouzy/crossmonk/issues), no a CrossNext.
 
