@@ -14,6 +14,7 @@
 #include "MappedInputManager.h"
 #include "RecentBooksStore.h"
 #include "apps_local/readerbars/ReaderBars.h"
+#include "apps_local/ui/MonkUi.h"
 #include "components/CoverGridHomeUi.h"
 #include "components/themes/BaseTheme.h"
 #include "components/themes/lyra/Lyra3CoversTheme.h"
@@ -78,6 +79,7 @@ void UITheme::setTheme(CrossPointSettings::UI_THEME type) {
 
 void UITheme::setInterfaceSection(menufont::Section section) {
   interfaceSection = section;
+  monkui::enabled = SETTINGS.crossmonkMenus != 0;
   const auto choice = section == menufont::Section::General || section == menufont::Section::Home
                           ? 0
                           : SETTINGS.interfaceThemeOverrides[int(section)];

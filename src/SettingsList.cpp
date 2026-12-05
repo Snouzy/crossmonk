@@ -81,6 +81,8 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                          "menuFontStyle"));
   emit(SettingInfo::Enum(StrId::STR_UI_THEME, &CrossPointSettings::uiTheme, homeThemeValues(), "uiTheme",
                          StrId::STR_CAT_DISPLAY));
+  emit(SettingInfo::Toggle(StrId::STR_CROSSMONK_MENUS, &CrossPointSettings::crossmonkMenus, "crossmonkMenus",
+                           StrId::STR_CAT_DISPLAY));
   emit(SettingInfo::Toggle(StrId::STR_SUNLIGHT_FADING_FIX, &CrossPointSettings::fadingFix, "fadingFix",
                            StrId::STR_CAT_DISPLAY));
 #if FREEINK_CAP_FRONTLIGHT

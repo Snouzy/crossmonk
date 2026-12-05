@@ -452,6 +452,9 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   int16_t touchScaleX = 1000, touchOffsetX = 0, touchScaleY = 1000, touchOffsetY = 0;
   // slide_switch::Action, on boards with a slide switch. Default: lock the touchscreen.
   uint8_t slideSwitchAction = 1;
+  // Menus in the CrossMonk look (monkui). Off unless seeded: main.cpp turns it on for the Picco
+  // when the settings file has no key yet.
+  uint8_t crossmonkMenus = 0;
   char homeButtonShortcutTitle[40] = "READING QUEST";
   char homeButtonDoubleShortcutTitle[40] = "READING QUEST";
   char homeButtonLongShortcutTitle[40] = "READING QUEST";

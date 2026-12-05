@@ -913,6 +913,8 @@ void setup() {
   if (gpio.hasTouch()) {
     SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
   }
+  // The Picco starts with the CrossMonk menus; same seeding rule, so a saved choice wins.
+  if (BoardConfig::isPicco()) SETTINGS.crossmonkMenus = 1;
   SETTINGS.loadFromFile();
   renderer.setTouchCorrection({SETTINGS.touchScaleX, SETTINGS.touchOffsetX},
                               {SETTINGS.touchScaleY, SETTINGS.touchOffsetY});

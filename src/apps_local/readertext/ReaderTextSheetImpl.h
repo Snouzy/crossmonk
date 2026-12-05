@@ -7,6 +7,7 @@
 #include "../../components/icons/listIcons.h"
 #include "../../components/icons/readerToolbarIcons.h"
 #include "../ui/ExtraIcons.h"
+#include "../ui/MonkUi.h"
 #include "../ui/PageIndicator.h"
 #include "../ui/ToyboxTokens.h"
 namespace readertext {
@@ -235,8 +236,13 @@ inline int layoutPageCount(const fui::DeviceContext& device, int minTop = 0, boo
   const int capacity = layoutCapacity(device, minTop, standalone);
   return (3 + capacity - 1) / capacity + (4 + capacity - 1) / capacity;
 }
+namespace monk {
+template <typename Screen>
+bool build(Screen& screen, const Model& model, Work& work);
+}
 template <typename Screen>
 void build(Screen& screen, const Model& model, Work& work) {
+  if (monkui::enabled && monk::build(screen, model, work)) return;
   const bool compactLandscape = screen.device().width > screen.device().height;
   const int sectionGap = compactLandscape ? 8 : kSectionGap;
   const auto rect = sheetRect(screen.device(), model.fixed, model.minTop);
@@ -588,3 +594,4 @@ void build(Screen& screen, const Model& model, Work& work) {
   }
 }
 }  // namespace readertext
+#include "ReaderTextSheetMonk.h"
